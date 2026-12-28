@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071827">
+<title>Fisch Rod</title>
+<style>
+:root{color-scheme:dark;--bg:#071827;--panel:#102b40;--panel2:#153b55;--cyan:#62d8ff;--muted:#9bb8c9;--line:#24506a;--green:#40d69a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#174b68 0,#071827 48%);color:#effaff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(760px,100%);margin:auto;padding:20px 14px 40px}
+header{display:flex;align-items:center;gap:12px;margin:8px 0 22px}
+.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#1d7197,#12354e);font-size:25px;box-shadow:0 8px 30px #0005}
+h1{font-size:24px;letter-spacing:.3px;margin:0}
+.sub{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.tag{margin-left:auto;border:1px solid #2e806c;background:#123d38;color:#8ef0c9;padding:6px 10px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.hero{background:linear-gradient(145deg,#103650,#0c2438);border:1px solid #28617b;border-radius:24px;padding:20px;box-shadow:0 18px 50px #0004}
+.kicker{text-align:center;color:#9acde5;font-size:11px;letter-spacing:2px;font-weight:800}
+.result{margin:14px 0;background:linear-gradient(145deg,#1a4e6d,#12344e);border:1px solid #367797;border-radius:18px;padding:25px 12px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;overflow:hidden}
+.fish{font-size:30px;filter:drop-shadow(0 3px 8px #0006)}
+#resultName{font-size:clamp(22px,6vw,32px);font-weight:900;overflow-wrap:anywhere}
+#status{font-size:11px;color:#b8d7e8}
+.rolling #resultName{animation:pulse .22s infinite alternate}
+@keyframes pulse{from{transform:translateY(-2px);opacity:.7}to{transform:translateY(2px);opacity:1}}
+button{border:0;border-radius:13px;padding:14px 18px;font-size:14px;font-weight:900;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:not-allowed}
+.spin{width:100%;background:linear-gradient(90deg,#24c98b,#53e0b0);color:#05281d;box-shadow:0 8px 24px #18b87b33}
+.spin:active{transform:scale(.985)}
+.stats{display:flex;justify-content:space-between;color:#a8c9d9;font-size:12px;margin-top:13px}
+.section{margin-top:22px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h2{font-size:16px;margin:0}
+.count{font-size:11px;color:#a9c8d8;background:#15364c;border:1px solid #28546b;padding:5px 9px;border-radius:999px}
+.search{width:100%;background:#0d2639;border:1px solid #28516a;border-radius:12px;color:#fff;padding:13px 14px;font-size:14px;outline:none}
+.search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62d8ff20}
+.filters{display:flex;gap:7px;overflow:auto;padding:10px 0 3px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter{white-space:nowrap;background:#102b40;border:1px solid #244c64;color:#c3d9e5;padding:9px 13px;border-radius:999px;font-size:12px}
+.filter.active{background:#1b6383;border-color:#50c4ed;color:white}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rod{background:linear-gradient(135deg,#102d43,#0d2538);border:1px solid #1d435a;border-radius:12px;padding:11px 10px;display:flex;align-items:center;gap:8px;min-width:0}
+.rodicon{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:#17435c;display:grid;place-items:center;font-size:15px}
+.rodname{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.rod.top{border-color:#6b5b9e;background:linear-gradient(135deg,#29254b,#12283e)}
+.rod.top .rodicon{background:#51417b}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:24px}
+.note{font-size:11px;line-height:1.55;color:#88a7b9;margin-top:17px}
+footer{text-align:center;color:#68899d;font-size:10px;margin-top:22px}
+@media(max-width:420px){.wrap{padding:16px 11px 30px}.hero{padding:15px}.list{grid-template-columns:1fr}.tag{font-size:9px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="logo">🎣</div>
+  <div><h1>Fisch Rod</h1><div class="sub">ROD COLLECTION & ROULETTE</div></div>
+  <div class="tag">ADVANCED EDITION</div>
+</header>
+
+<section class="hero">
+  <div class="kicker">YOUR NEXT FISHING ROD</div>
+  <div class="result" id="resultBox">
+    <div class="fish">⚓</div>
+    <div id="resultName">Нажми КРУТИТЬ</div>
+    <div id="status">Какая удочка выпадет тебе?</div>
+  </div>
+  <button class="spin" id="spinBtn">↻　КРУТИТЬ РУЛЕТКУ</button>
+  <div class="stats"><span>Прокруток: <b id="rolls">0</b></span><span>В рулетке: <b id="total">0</b></span></div>
+</section>
+
+<section class="section">
+  <div class="sectionhead"><h2>ROD EXPLORER</h2><span class="count" id="found">0 найдено</span></div>
+  <input class="search" id="search" type="search" placeholder="🔎 Найти удочку..." autocomplete="off">
+  <div class="filters" id="filters">
+    <button class="filter active" data-filter="all">Все</button>
+    <button class="filter" data-filter="top">Продвинутые</button>
+    <button class="filter" data-filter="1000">1000+</button>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+
+<p class="note">Это фанатская рулетка для случайного выбора удочки, а не инструмент игры и не проверка доступности предметов в аккаунте. Каталог собран из названий, встречающихся в справочниках и сообществах Fisch; он может содержать устаревшие, ошибочно названные или ограниченные предметы. Masterline намеренно исключена. Перед тем как планировать получение удочки, проверь её актуальные условия в самой игре.</p>
+<footer>FISCH ROD · FAN-MADE TOOL · НЕ СВЯЗАНО С РАЗРАБОТЧИКАМИ FISCH</footer>
+</main>
+<script>
+const rods = [
+"Abyssal Specter Rod","Anchor n' Chain","Arctic Rod","Auric Rod","Aurora Rod","Avalanche Rod","Azure of Lagoon","Blade of Glorp","Blazebringer Rod","Bone Blade","Boreal Rod","Brick Rod","Bunnybloom Caster","Carbon Rod","Carrot Rod","Celestial Rod","Challenger's Rod","Champions Rod","Cinder Block Rod","Coral Rod","Cornucopia Rod","Cryolash","Crystalized Rod","Dave Rod","Daybreaker Rod","Dead Man's Rod","Decayed Rod","Depthseeker Rod","Destiny Rod","Dreambreaker","Duskwire","Eidolon Rod","Elder Mossripper","Ethereal Prism Rod","Evil Pitchfork","Fabulous Rod","Fallen Rod","Fast Rod","Fischer's Rod","Flimsy Rod","Fortune Rod","Free Spirit Rod","Friendly Rod","Fungal Rod","Great Dreamer Rod","Great Rod of Oscar","Hades' Soul-Scythe","Heaven's Rod","Ice Warpers Rod","Igneous Rupturer","Jack-o-Blazer","King's Rod","Kraken Rod","Leprechaun Line","Leviathan's Fang Rod","Long Rod","Lucid Rod","Lucky Rod","Lullaby","Luminescent Oath","Maelstrom Rod","Magma Rod","Magnet Rod","Merlin's Staff","Midas Rod","MiguRod","Mythical Rod","Necrotic Rod","Nico's Yarncaster","No-Life Rod","Nocturnal Rod","Olympian Godbreaker","Onirifalx","Phoenix Rod","Pinion's Aria","Plaguereaver","Plastic Rod","Poseidon Rod","Precision Rod","Rainbow Cluster Rod","Random Rod","Rapid Rod","Reinforced Rod","Requiem","Resourceful Rod","Riptide Rod","Rod of the Depths","Rod of the Eternal King","Rod of the Exalted One","Rod of the Forgotten Fang","Rod of the Zenith","Rose Rend","Ruinous Oath","Scarlet Ravager","Scarlet Spincaster Rod","Scurvy Rod","Seasons Rod","Seraphic Rod","Spiritbinder","Spooky Rod","Steady Rod","Stone Rod","Summit Rod","Sunken Rod","Sweet-Stinger","Tempest Rod","Thalassar's Ruin","The Boom Ball","The Lost Rod","Tidal Wave Rod","Tidemourner","Toxic Spire Rod","Toxinburst Rod","Training Rod","Tranquility Rod","Treasure Rod","Trident Rod","Tryhard Rod","Verdant Oath","Verdant Shear Rod","Vineweaver Rod","Volcanic Rod","Voyager Rod","Wicked Fang Rod","Wildflower Rod","Wind Elemental","Wisdom Rod","Zeus Rod","Stellarwave Melody","Shady Rod","Chasm-Stalker","Zeus's Thundermaul","Abaia's Spite","Cusk Purger","Terrotrapper","Titanium Rod","Gardenkeeper Rod","Marrow Rod","Artisan Rod","Frog Rod","Firefly Rod","Splitbranch Twig","Shamrock Rod","Dusekkar Rod","Poseidon's Lance","Sovereign Doombringer","Scalding Hook","Webweaver Rod","Cerebra","Demon-Slayer","Eardrum","Luminous Rod","Paleontologist's Rod","Pen Rod","Stone Hammer","Tiki Rod","Beach Ball Rod","Creamsicle Rod","Moonlit Rod","Spirit of the Forest","Antler Rod","Haunted Rod","Frostfire Rod","Lobster Rod","Microphone Rod","NilCaster","Patriot Rod","Silly Fun Happy Rod","View Smasher"
+];
+const top = new Set(["Fabulous Rod","Requiem","Olympian Godbreaker","Plaguereaver","Blade of Glorp","Ruinous Oath","Onirifalx","Wind Elemental","Dead Man's Rod","Verdant Oath","Seraphic Rod","Hades' Soul-Scythe","Tryhard Rod"]);
+const level1000 = new Set(["Fabulous Rod","Requiem","Dead Man's Rod","Verdant Oath","Onirifalx","Olympian Godbreaker","Ethereal Prism Rod","Seraphic Rod","Dreambreaker","Heaven's Rod","No-Life Rod","Rod of the Forgotten Fang"]);
+let activeFilter="all", rolling=false, rolls=0;
+const unique=[...new Set(rods)].filter(r=>!r.toLowerCase().includes("masterline"));
+const $=id=>document.getElementById(id);
+$("total").textContent=unique.length;
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const found=unique.filter(r=>r.toLowerCase().includes(q)&&(activeFilter==="all"||(activeFilter==="top"&&top.has(r))||(activeFilter==="1000"&&level1000.has(r))));
+ $("found").textContent=found.length+" найдено";
+ $("list").innerHTML=found.length?found.map(r=>`<div class="rod ${top.has(r)?"top":""}"><span class="rodicon">${top.has(r)?"✦":"🎣"}</span><span class="rodname">${r}</span></div>`).join(""):'<div class="empty">Ничего не найдено</div>';
+}
+$("search").addEventListener("input",render);
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
+$("spinBtn").addEventListener("click",()=>{
+ if(rolling)return;
+ rolling=true;rolls++;$("rolls").textContent=rolls;
+ const button=$("spinBtn"), box=$("resultBox"), name=$("resultName"), status=$("status");
+ button.disabled=true;button.textContent="↻　КРУТИТСЯ...";
+ box.classList.add("rolling");status.textContent="Рулетка замедляется...";
+ const winner=unique[Math.floor(Math.random()*unique.length)];
+ const duration=4400,start=performance.now();
+ function frame(now){
+   const p=Math.min(1,(now-start)/duration);
+   const delay=45+Math.pow(p,3)*410;
+   name.textContent=unique[Math.floor(Math.random()*unique.length)];
+   if(p<1){setTimeout(()=>requestAnimationFrame(frame),delay);}
+   else{
+     name.textContent=winner;status.textContent="ТВОЯ ВЫПАВШАЯ УДОЧКА!";
+     box.classList.remove("rolling");button.disabled=false;button.textContent="↻　КРУТИТЬ ЕЩЁ РАЗ";rolling=false;
+   }
+ }
+ requestAnimationFrame(frame);
+});
+render();
+</script>
+</body>
+</html>
